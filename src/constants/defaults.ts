@@ -1,20 +1,20 @@
 import type { AppSettings } from '../types'
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  kwhPrice: 0.18,
+  kwhPrice: 3.2,
   printers: [
     {
       id: '1',
-      name: 'Bambu Lab A1',
-      watts: 120,
-      amortizationPerHour: 0.5,
+      name: 'Creality Ender V3 KE',
+      watts: 350,
+      amortizationPerHour: 12,
     },
   ],
   filaments: [
     {
       id: '1',
       name: 'PLA Blanco',
-      spoolPrice: 18,
+      spoolPrice: 220,
       spoolWeightGrams: 1000,
     },
   ],

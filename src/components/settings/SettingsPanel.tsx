@@ -14,7 +14,7 @@ export function SettingsPanel({ settings, onChange }: Props) {
     <div className="space-y-6">
       <Card title="Electricidad">
         <Input
-          label="Precio del kWh (€)"
+          label="Precio del kWh (MXN)"
           type="number"
           min={0}
           step={0.001}

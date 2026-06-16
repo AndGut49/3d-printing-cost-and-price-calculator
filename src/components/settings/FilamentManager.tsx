@@ -16,7 +16,7 @@ export function FilamentManager({ filaments, onChange }: Props) {
       {
         id: crypto.randomUUID(),
         name: 'Nuevo filamento',
-        spoolPrice: 18,
+        spoolPrice: 450,
         spoolWeightGrams: 1000,
       },
     ])
@@ -44,7 +44,7 @@ export function FilamentManager({ filaments, onChange }: Props) {
               onChange={(e) => update(filament.id, { name: e.target.value })}
             />
             <Input
-              label="Precio bobina (€)"
+              label="Precio bobina (MXN)"
               type="number"
               min={0}
               step={0.01}

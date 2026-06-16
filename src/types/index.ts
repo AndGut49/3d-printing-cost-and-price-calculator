@@ -39,3 +39,10 @@ export interface CostBreakdown {
   salePrice: number
   profit: number
 }
+
+export interface QuotedPiece extends PieceInput {
+  id: string
+  savedName: string
+  timestamp: number
+  salePrice?: number
+}

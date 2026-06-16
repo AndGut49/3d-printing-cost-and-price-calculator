@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
 import type { AppSettings, PieceInput } from '../../types'
-import { calculateCosts } from '../../utils/calculations'
+import { calculateCosts, getQuotedPieceLabel } from '../../utils/calculations'
+import { usePieceInput } from '../../hooks/usePieceInput'
+import { useSavedPieces } from '../../hooks/useSavedPieces'
 import { Card } from '../ui/Card'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
+import { Button } from '../ui/Button'
 import { CostBreakdown } from './CostBreakdown'
 import { CostPieChart } from './CostPieChart'
 
@@ -12,17 +15,9 @@ interface Props {
 }
 
 export function CalculatorPanel({ settings }: Props) {
-  const [input, setInput] = useState<PieceInput>({
-    projectName: '',
-    printerId: settings.printers[0]?.id ?? '',
-    filamentId: settings.filaments[0]?.id ?? '',
-    gramsUsed: 25,
-    printHours: 2,
-    printMinutes: 30,
-    postProcessMinutes: 15,
-    laborRatePerHour: 12,
-    profitMarginPercent: 30,
-  })
+  const [input, setInput] = usePieceInput(settings)
+  const { pieces, savePiece, loadPiece, deletePiece } = useSavedPieces()
+  const [selectedPieceId, setSelectedPieceId] = useState<string>('')
 
   const breakdown = useMemo(
     () => calculateCosts(input, settings),
@@ -32,12 +27,39 @@ export function CalculatorPanel({ settings }: Props) {
   const patch = (partial: Partial<PieceInput>) =>
     setInput((prev) => ({ ...prev, ...partial }))
 
+  const handleSave = () => {
+    if (!breakdown) return
+    const saveName = prompt('Nombre de la cotización:', input.projectName)
+    if (saveName !== null) {
+      savePiece(input, breakdown.salePrice, saveName || undefined)
+      alert('Pieza guardada correctamente')
+    }
+  }
+
+  const handleLoad = () => {
+    if (!selectedPieceId) return
+    const piece = loadPiece(selectedPieceId)
+    if (piece) {
+      const { id, savedName, timestamp, salePrice, ...pieceData } = piece
+      setInput(pieceData)
+      setSelectedPieceId('')
+    }
+  }
+
+  const handleDelete = () => {
+    if (!selectedPieceId) return
+    if (confirm('¿Eliminar esta pieza cotizada?')) {
+      deletePiece(selectedPieceId)
+      setSelectedPieceId('')
+    }
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card title="Datos de la pieza">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
-            label="Nombre del proyecto"
+            label="Nombre del modelo"
             className="sm:col-span-2"
             value={input.projectName}
             onChange={(e) => patch({ projectName: e.target.value })}
@@ -95,7 +117,7 @@ export function CalculatorPanel({ settings }: Props) {
             }
           />
           <Input
-            label="Mano de obra (€/h)"
+            label="Mano de obra (MXN/h)"
             type="number"
             min={0}
             step={0.5}
@@ -114,6 +136,50 @@ export function CalculatorPanel({ settings }: Props) {
             }
             className="sm:col-span-2"
           />
+        </div>
+
+        <div className="border-t border-slate-200 pt-4">
+          <h3 className="mb-3 text-sm font-semibold text-slate-900">Piezas cotizadas</h3>
+          <div className="space-y-2">
+            {pieces.length > 0 ? (
+              <>
+                <Select
+                  label="Cargar pieza guardada"
+                  value={selectedPieceId}
+                  onChange={(e) => setSelectedPieceId(e.target.value)}
+                  options={pieces.map((p) => ({
+                    value: p.id,
+                    label: getQuotedPieceLabel(p),
+                  }))}
+                />
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleLoad}
+                    disabled={!selectedPieceId}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  >
+                    Cargar
+                  </Button>
+                  <Button
+                    onClick={handleDelete}
+                    disabled={!selectedPieceId}
+                    className="flex-1 bg-red-600 hover:bg-red-700"
+                  >
+                    Eliminar
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-slate-500">No hay piezas guardadas</p>
+            )}
+            <Button
+              onClick={handleSave}
+              disabled={!breakdown}
+              className="w-full bg-green-600 hover:bg-green-700"
+            >
+              Guardar pieza actual
+            </Button>
+          </div>
         </div>
       </Card>
 

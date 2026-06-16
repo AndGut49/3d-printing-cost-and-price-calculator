@@ -17,7 +17,7 @@ export function PrinterManager({ printers, onChange }: Props) {
         id: crypto.randomUUID(),
         name: 'Nueva impresora',
         watts: 120,
-        amortizationPerHour: 0.5,
+        amortizationPerHour: 12,
       },
     ])
   }
@@ -53,7 +53,7 @@ export function PrinterManager({ printers, onChange }: Props) {
               }
             />
             <Input
-              label="Amortización (€/h)"
+              label="Amortización (MXN/h)"
               type="number"
               min={0}
               step={0.01}

@@ -1,4 +1,4 @@
-import type { AppSettings, CostBreakdown, PieceInput } from '../types'
+import type { AppSettings, CostBreakdown, PieceInput, QuotedPiece } from '../types'
 
 export function toDecimalHours(hours: number, minutes: number): number {
   return hours + minutes / 60
@@ -31,4 +31,19 @@ export function calculateCosts(
   const profit = salePrice - total
 
   return { material, electricity, machine, labor, total, salePrice, profit }
+}
+
+export function formatQuotedPieceDate(timestamp: number): string {
+  const date = new Date(timestamp)
+  return date.toLocaleDateString('es-MX', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+export function getQuotedPieceLabel(piece: QuotedPiece): string {
+  return `${piece.savedName} - ${formatQuotedPieceDate(piece.timestamp)}`
 }
